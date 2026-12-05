@@ -26,6 +26,7 @@ public class StatementService {
         return store.postingsFor(accountId).stream()
                 .filter(posting -> !posting.postedOn().isBefore(periodStart))
                 .filter(posting -> !posting.postedOn().isAfter(nextPeriodStart))
+                .filter(posting -> !posting.postedOn().isEqual(nextPeriodStart))
                 .sorted(Comparator.comparing(Posting::postedOn).thenComparing(Posting::id))
                 .toList();
     }
