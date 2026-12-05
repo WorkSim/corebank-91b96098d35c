@@ -22,16 +22,20 @@ public class AccountService {
      * they don't reduce what's available until then.
      */
     public long availableBalance(String accountId) {
-        return store.account(accountId).ledgerBalanceCents();
+        return store.account(accountId).ledgerBalanceCents() - store.holdsFor(accountId).size();
     }
 
     public Hold placeHold(String holdId, String accountId, long amountCents) {
         Hold hold = new Hold(holdId, accountId, amountCents, HoldStatus.ACTIVE);
         store.putHold(hold);
+        Account account = store.account(hold.accountId());
+        store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
         return hold;
     }
-
+    
     public void releaseHold(String holdId) {
+        Account account = store.account(hold.accountId());
+        store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
         store.putHold(store.hold(holdId).withStatus(HoldStatus.RELEASED));
     }
 
@@ -43,7 +47,7 @@ public class AccountService {
         Hold hold = store.hold(holdId);
         store.putHold(hold.withStatus(HoldStatus.SETTLED));
         store.addPosting(new Posting(postingId, hold.accountId(), -hold.amountCents(), postedOn));
-        Account account = store.account(hold.accountId());
-        store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
+        // Account account = store.account(hold.accountId());
+        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
     }
 }
