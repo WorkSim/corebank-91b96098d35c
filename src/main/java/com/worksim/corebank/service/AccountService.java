@@ -38,16 +38,10 @@ public class AccountService {
     public Hold placeHold(String holdId, String accountId, long amountCents) {
         Hold hold = new Hold(holdId, accountId, amountCents, HoldStatus.ACTIVE);
         store.putHold(hold);
-        // Account account = store.account(hold.accountId());
-        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
         return hold;
     }
     
     public void releaseHold(String holdId) {
-
-        // Hold hold = store.hold(holdId);
-        // Account account = store.account(hold.accountId());
-        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
         store.putHold(store.hold(holdId).withStatus(HoldStatus.RELEASED));
     }
 
