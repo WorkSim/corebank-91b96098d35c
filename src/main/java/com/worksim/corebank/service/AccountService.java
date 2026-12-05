@@ -22,7 +22,16 @@ public class AccountService {
      * they don't reduce what's available until then.
      */
     public long availableBalance(String accountId) {
-        return store.account(accountId).ledgerBalanceCents() - store.holdsFor(accountId).size();
+        List<Hold> storeHolds = store.holdsFor(accountId);
+
+        int activeHoldSum = 0;
+
+        for (Hold hold : storeHolds) {
+            if (hold.status() == HoldStatus.ACTIVE) {
+                activeHoldSum += hold.amountCents();
+            }
+        }
+        return store.account(accountId).ledgerBalanceCents() - activeHoldSum;
     }
 
     public Hold placeHold(String holdId, String accountId, long amountCents) {
@@ -35,7 +44,7 @@ public class AccountService {
     
     public void releaseHold(String holdId) {
 
-        Hold hold = store.hold(holdId);
+        Hold hold = 
         Account account = store.account(hold.accountId());
         store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
         store.putHold(store.hold(holdId).withStatus(HoldStatus.RELEASED));
