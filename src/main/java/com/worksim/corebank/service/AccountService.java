@@ -34,6 +34,8 @@ public class AccountService {
     }
     
     public void releaseHold(String holdId) {
+
+        Hold hold = store.hold(holdId);
         Account account = store.account(hold.accountId());
         store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
         store.putHold(store.hold(holdId).withStatus(HoldStatus.RELEASED));
