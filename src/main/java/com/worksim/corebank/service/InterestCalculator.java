@@ -20,8 +20,9 @@ public class InterestCalculator {
     public long accrueCents(long principalCents, BigDecimal annualRate, LocalDate from, LocalDate to) {
         BigDecimal principal = BigDecimal.valueOf(principalCents);
         long days = ChronoUnit.DAYS.between(from, to);
+        int daysInYear = from.isLeapYear() ? 366 : 365;
         BigDecimal total = principal.multiply(annualRate)
-                .divide(BigDecimal.valueOf(360), MathContext.DECIMAL128)
+                .divide(BigDecimal.valueOf(daysInYear), MathContext.DECIMAL128)
                 .multiply(BigDecimal.valueOf(days));
         return total.setScale(0, RoundingMode.HALF_UP).longValueExact();
     }
