@@ -38,16 +38,16 @@ public class AccountService {
     public Hold placeHold(String holdId, String accountId, long amountCents) {
         Hold hold = new Hold(holdId, accountId, amountCents, HoldStatus.ACTIVE);
         store.putHold(hold);
-        Account account = store.account(hold.accountId());
-        store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
+        // Account account = store.account(hold.accountId());
+        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
         return hold;
     }
     
     public void releaseHold(String holdId) {
 
-        Hold hold = store.hold(holdId);
-        Account account = store.account(hold.accountId());
-        store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
+        // Hold hold = store.hold(holdId);
+        // Account account = store.account(hold.accountId());
+        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
         store.putHold(store.hold(holdId).withStatus(HoldStatus.RELEASED));
     }
 
@@ -59,7 +59,7 @@ public class AccountService {
         Hold hold = store.hold(holdId);
         store.putHold(hold.withStatus(HoldStatus.SETTLED));
         store.addPosting(new Posting(postingId, hold.accountId(), -hold.amountCents(), postedOn));
-        // Account account = store.account(hold.accountId());
-        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
+        Account account = store.account(hold.accountId());
+        store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
     }
 }
