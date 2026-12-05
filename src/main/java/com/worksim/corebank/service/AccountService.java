@@ -7,6 +7,7 @@ import com.worksim.corebank.domain.Posting;
 import com.worksim.corebank.store.BankStore;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class AccountService {
 
@@ -44,7 +45,7 @@ public class AccountService {
     
     public void releaseHold(String holdId) {
 
-        Hold hold = 
+        Hold hold = store.hold(holdId);
         Account account = store.account(hold.accountId());
         store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
         store.putHold(store.hold(holdId).withStatus(HoldStatus.RELEASED));
