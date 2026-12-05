@@ -7,6 +7,7 @@ import com.worksim.corebank.domain.Posting;
 import com.worksim.corebank.store.BankStore;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class AccountService {
 
@@ -22,16 +23,31 @@ public class AccountService {
      * they don't reduce what's available until then.
      */
     public long availableBalance(String accountId) {
-        return store.account(accountId).ledgerBalanceCents();
+        List<Hold> storeHolds = store.holdsFor(accountId);
+
+        int activeHoldSum = 0;
+
+        for (Hold hold : storeHolds) {
+            if (hold.status() == HoldStatus.ACTIVE) {
+                activeHoldSum += hold.amountCents();
+            }
+        }
+        return store.account(accountId).ledgerBalanceCents() - activeHoldSum;
     }
 
     public Hold placeHold(String holdId, String accountId, long amountCents) {
         Hold hold = new Hold(holdId, accountId, amountCents, HoldStatus.ACTIVE);
         store.putHold(hold);
+        // Account account = store.account(hold.accountId());
+        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() - hold.amountCents()));
         return hold;
     }
-
+    
     public void releaseHold(String holdId) {
+
+        // Hold hold = store.hold(holdId);
+        // Account account = store.account(hold.accountId());
+        // store.putAccount(account.withLedgerBalanceCents(account.ledgerBalanceCents() + hold.amountCents()));
         store.putHold(store.hold(holdId).withStatus(HoldStatus.RELEASED));
     }
 
